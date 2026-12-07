@@ -1,60 +1,198 @@
-# ECON 899 replication package template
+# Replication Package
 
-This GitHub repo provides a template for ECON 899 students to create and share
-their replication packages.
+## Title: Sporting Shocks and Judicial Outcomes: Evidence from Indian Courts
 
-This package belongs to Naveed.
+**Author:** Naveed Hasan Khan  
+**Affiliation:** Department of Economics, Simon Fraser University  
+**Paper version:** December 6, 2026 / version 1
 
-## Setup instructions
 
-1. Create a *fork* of this repo in your own GitHub account.
-2. Use Git or GitHub Desktop to *clone* your repo on your computer.
+## 1. Overview
 
-You are now ready to start adding and editing files to build your replication
-package. Use Git/GitHub to track your changes and make regular commits.
+This replication package contains the R programs used to construct the analysis dataset and reproduce the empirical results of the paper. The study examines whether unexpected Mumbai Indians (MI) losses in the Indian Premier League (IPL) affect judicial acquittal outcomes in Maharashtra, India, using Indian eCourts data and pre-match betting odds from the 2010–2018 IPL seasons.
 
-## Template components
+The programs reproduce the sample construction, descriptive statistics, baseline regressions, heterogeneity analysis, robustness checks, alternative probability-based identification strategy (conditional random assignment), and appendix tables.
 
-### SSDE README template
+## 2. Data availability and sources
 
-The `README.md` file in your final replication package should *not* be this
-file.  Instead it should be a detailed set of replication instructions and
-information based on the file `SSDE_readme.md` in this folder.
+| Dataset | Description | Source / access |
+| --- | --- | --- |
+| Indian Judicial eCourts Data | Case records, Acts and sections, disposition keys, judge-case identifiers and gender classifications | [https://www.devdatalab.org/judicial-data, Publicly available for download] |
+| Mumbai Indians match data | Match dates, opponents, realized outcomes and pre-match decimal odds, 2010–2018 | [https://www.oddsportal.com/cricket/india/ipl/results/, Provided with the replication package] |
 
-So one of your first commits should do the following:
 
-1. Delete this file (`README.md`).
-   - Don't worry, there is a copy of it in this folder called `899_README.md`.
-2. Make a copy of `SSDE_readme.md` and name it `README.md`
+The match-data input used by the R programs is `MI_IPL_Odds_2010_2018_Calculated.csv`. It contains the match-level information required to calculate normalized implied win probabilities and classify match outcomes. 
 
-You can then start editing `README.md` to reflect your project.
+**Data access:** 
 
-### Folder structure
+- The raw Indian eCourts data is not provided in the replication package, 
+these files are used in `data_cleaning_program1` to filter Maharashtra criminal
+cases from total Indian cases. The download instructions for the raw files are 
+provided in the Readme file in the `raw_data` subfolder.
+- The extracted rds files are provided which are used in `data_cleaning_program2`
+to further filter data to match IPL match dates which are provided in `data_for_analysis`
+subfolder. These files are the main baseline sample used throughout the paper.
+- IPL match data for Mumbai Indians was obtained from OddsPortal individually for each season,
+the replication package includes both the csv and xlx format. The analysis files
+mainly uses the csv file.
 
-The repo already includes the basic folder structure for your replication package.
+## 3. Software requirements
 
-- All code goes in the `programs` folder
-  - Code to clean and prepare the data for analysis goes in
-    `programs/01_dataprep`.
-  - Code to produce the tables and figures in the main text goes in
-    `programs/02_analysis`.
-  - Code to produce the tables and figures in the appendix goes in
-    `programs/03_appendix`.
-- All data goes in the `data` folder.
-  - Raw data goes in `data/raw_data`.
-  - Cleaned data for analysis goes in `data/data_for_analysis`.
-- All results go in the `results` folder.
+- R (version 4.1 or later is required for the native pipe.
+- Required R packages: `tidyverse`, `lubridate`, `fixest`, `knitr`, and `kableExtra`.
+-  Approximate runtime: [`data_cleaning_program1` used to clean raw data can take 1-5 hours depending on the system. The remaining programs take approximately 5-20 mins to run.].
+- LaTeX is needed only to compile the paper or render the exported LaTeX tables, not to estimate the regressions. Table-related packages include `booktabs`, `threeparttable`, `float` and `setspace`.
+- Latex outputs may not match exactly as the paper, the results produced are identical. However, table adjustments, alignments, etc are compiled later.
 
-Each of these folders has a README file with additional details.
+Install the required R packages if they are not already installed:
 
-### Example programs
+```r
+install.packages(c(
+  "tidyverse",
+  "lubridate",
+  "fixest",
+  "knitr",
+  "kableExtra"
+))
+```
 
-I have added some example Stata programs to the `programs` folder. You can use
-them as a starting point for your own programs (if you are using Stata) or you
-can create R/Python analogues.
+## 4. Directory structure
 
-## Advice
+The `code/` folder is a suggested location for the five R scripts; the data and results paths reflect the R programs' directory conventions. Raw eCourts files should retain the filenames and subdirectories expected by the cleaning programs.
 
-- Replicable research develops good habits, so use this structure for your data
-  analysis from the very beginning.
-- Make frequent commits with clear commit messages.
+```text
+econ899/
+├── README.md
+├── code/
+│   ├── data_cleaning_program1.R
+│   ├── data_cleaning_program2.R
+│   ├── robustness_program.R
+│   ├── data_analysis_program01.R
+│   └── appendix.R
+├── data/
+│   ├── raw_data/
+│   │   ├── Indian Judicial eCourts Data/
+│   │   │   └── csv/
+│   │   │       ├── cases/
+│   │   │       ├── acts_sections/
+│   │   │       ├── keys/
+│   │   │       │   ├── disp_name_key.csv
+│   │   │       │   ├── type_name_key.csv
+│   │   │       │   ├── purpose_name_key.csv
+│   │   │       │   └── section_key.csv
+│   │   │       ├── judges_clean/
+│   │   │           └── judges_clean.csv
+│   │   │       
+│   │   └── Mumbai Indians Match Data/
+│   │       └── MI_IPL_Odds_2010_2018_Calculated.csv
+│   ├── Clean Data/                  # Generated by Cleaning Program 1
+│   └── data_for_analysis/           # Generated by Cleaning Program 2
+└── results/                         # Generated by Data Analysis, Robustness and Appendix Program
+    ├── robustness/
+    └── appendix/
+```
+
+
+## 5. Replication instructions
+
+Run the `master_program` file which uses all the 5 programs provided in the code file.
+Only need to change the directory at the top of the `master_program` to run.
+
+## Additionally, the following format to run them individually is provided below, the code programs are available in each folder as well.
+
+Run the following programs in the specified order. Run each script in full, preferably in a fresh R session. Do not continue to the next step if an error occurs.
+##  Setting the file paths
+
+Before running the scripts, update the hard-coded root directories to match the local location of the replication package. For example:
+
+```r
+PROJECT_ROOT = "C:/path/to/econ899"
+DATA_ROOT = file.path(PROJECT_ROOT, "data")
+```
+
+Set `PROJECT_ROOT` or `DATA_ROOT` wherever defined in the individual scripts. Data Cleaning Program 2 defines `DATA_ROOT` directly, so editing only `PROJECT_ROOT` in the analysis scripts is not sufficient. Keep the internal folder names unchanged unless the corresponding paths are updated in the code.
+This has to be done individually in all 5 provided R scripts. The beginning of each R script has dedicated 1-10 lines for updating the local locations.
+Update them accordingly to your local directories before running the `Master Program` or programs individually.
+
+| Step | Program | Purpose | Main output |
+| --- | --- | --- | --- |
+| 1 | `data_cleaning_program1.R` | Extract Maharashtra criminal cases and corresponding Act/section and judge-case records from the raw judicial data.
+| 2 | `data_cleaning_program2.R` | Link cases to preceding MI matches, calculate probabilities, construct treatments and outcomes, apply sample exclusions, and create fixed effects, crime and gender variables. | Analysis datasets in `data/data_for_analysis/` |
+| 3 | `robustness_program.R` | Estimate robustness specifications, including alternative clustering, missing-charge treatment, fixed effects and probability thresholds. | `results/robustness/robustness_results.rds` and associated results |
+| 4 | `data_analysis_program01.R` | Generate descriptive tables, estimate the baseline and heterogeneity models, compile robustness results, and estimate the linear and quadratic probability-adjusted models. | Main Tables 1–6 in `results/` |
+| 5 | `appendix.R` | Estimate and export the supplementary crime, judge-gender, fixed-effect and threshold results. | Appendix Tables A1–A4 and validation CSVs in `results/appendix/` |
+
+**Important:** The robustness program must run before Data Analysis Program 1 because the latter reads `robustness_results.rds` at the beginning of execution. The RCT-style analysis is incorporated in Data Analysis Program 1 and does not require a separate RCT script.
+
+
+
+Check that each command completes successfully before running the next one. If the scripts are stored in a different folder, adjust the commands accordingly.
+
+### Replication using the prepared analysis datasets
+
+If the prepared analysis datasets are supplied or have already been generated, Steps 1 and 2 may be skipped. The main analysis requires all three of the following files, not only `baseline_sample.rds`:
+
+```text
+data/data_for_analysis/baseline_sample.rds
+data/data_for_analysis/master_maharashtra_criminal_cases.rds
+data/data_for_analysis/post_match_cases.rds
+```
+
+Run Steps 3–5 to reproduce the main and appendix tables. 
+
+## 6. Mapping programs to tables in the paper
+
+| Paper table | Output file | Generating program |
+| --- | --- | --- |
+| Table 1 — Sample construction | `results/table1_sample.tex` | Data Analysis Program 1 |
+| Table 2 — Crime type and gender characteristics | `results/table2_crime_gender.tex` | Data Analysis Program 1 |
+| Table 3 — Acquittal rates by match outcome | `results/table3_match_outcomes.tex` | Data Analysis Program 1 |
+| Table 4 — Main regression results | `results/table4_main_results.tex` | Data Analysis Program 1 |
+| Table 5 — Robustness results | `results/table5_robustness.tex` | Robustness Program and Data Analysis Program 1 |
+| Table 6 — Probability-based estimates | `results/table6_rct_results.tex` | Data Analysis Program 1 |
+| Table A1 — Crime-type heterogeneity | `results/appendix/table_A1_crime_types.tex` | Appendix Program |
+| Table A2 — Judge gender and crime type | `results/appendix/table_A2_judge_gender_crime.tex` | Appendix Program |
+| Table A3 — Alternative fixed effects | `results/appendix/table_A3_fixed_effects.tex` | Appendix Program |
+| Table A4 — Alternative probability thresholds | `results/appendix/table_A4_thresholds.tex` | Appendix Program |
+
+Descriptive and robustness tables also have accompanying CSV outputs. The appendix program exports detailed estimates and `validation_checks.csv`. 
+
+## 7. Replication benchmarks
+
+The following benchmarks can be used to verify that the correct analysis sample and model specifications have been reproduced. Coefficients are expressed in probability units, not percentage points.
+
+| Statistic | Expected value |
+| --- | ---: |
+| Baseline dataset | 13,568 cases |
+| Baseline exposure dates | 124 |
+| Baseline upset-loss exposure dates | 22 |
+| Baseline upset-loss cases | 2,969 |
+| Main regression estimation sample | 13,042 cases |
+| Main regression upset-loss coefficient | 0.00142 |
+| Restricted probability-based sample (p > 0.55) | 6,104 cases |
+| Restricted sample exposure dates | 57 |
+| Restricted sample upset-loss cases | 2,969 |
+| Linear probability-adjusted coefficient without FE | 0.1066 |
+| Quadratic probability-adjusted coefficient without FE | 0.1093 |
+| Fully adjusted probability-based sample | 5,561 cases |
+| Linear probability-adjusted coefficient with full FE | 0.0179 |
+| Quadratic probability-adjusted coefficient with full FE | 0.0180 |
+
+The main baseline regressions cluster standard errors by judge. The alternative probability-based regressions cluster standard errors by decision date. Robustness specifications also consider decision-date and two-way clustering. Observation counts may differ across specifications because of missing covariates and fixed-effect singleton removal.
+
+Inspect `results/appendix/validation_checks.csv` and any console warnings before treating the replication as successful. Minor differences in printed coefficients can arise from rounding; substantive discrepancies should be investigated.
+
+## 8. References and acknowledgements
+
+- Ash et al. (2025). [Ash, E., Asher, S., Bhowmick, A., Bhupatiraju, S., Chen, D. L., Devi, T., Goessmann, C.,
+Novosad, P., & Siddiqi, B. (2025). In-group bias in the Indian judiciary: Evidence from 5 million
+criminal cases. The Review of Economics and Statistics. https://doi.org/10.1162/rest_a_
+01569]
+- [OddsPortal. (n.d). IPL results, scores & historical odds. Retrieved from https://www.
+oddsportal.com/cricket/india/ipl/results/]
+
+
+## 9. Contact and licensing
+
+For questions regarding the replication package, please contact [Naveed Hasan Khan, nhk3@sfu.ca].
+
