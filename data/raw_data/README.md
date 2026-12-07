@@ -1,12 +1,14 @@
 # Raw data folder
 
-This folder will contain all raw data, including data you have collected youself
-as well as data downloaded or received from other sources.
+This folder contains all the raw data.
 
-- Be sure to provide provenance information for all raw data, either in this
-  README or in the main README for this replication package.
-- If you have collected the data yourself and it is non-confidential, include it
-  in the GitHub replication package.
-- If the data cannot be directly included in the replication package
-  - Include code in your setup program to download it to the correct folder OR
-  - Provide instructions on how to obtain the raw data and where to put it.
+- IPL match data has been obtained from OddsPortal, the data folder includes 
+the relevant Mumbai Indians match data in this folder. To collect raw IPL match
+data, one has to obtain IPL match records for each season individually from the
+OddsPortal website.
+- Indian Judicial eCourts data has been obtained from 
+https://www.devdatalab.org/judicial-data, you can download the raw public data
+from the website under the data section. Due to the large size of the files, 
+the replication package does not come with the raw files downloaded.
+
+
